@@ -17,6 +17,12 @@ Some repositories block Russian IP addresses and return `403 Forbidden`. Select 
 </p>
 </details>
 
+<details>
+<summary>Grafana · transfer rates and volume</summary>
+
+<img src="docs/images/grafana.png" width="680" alt="Grafana dashboard with HTTP and SOCKS5 test traffic">
+</details>
+
 ## Start the proxy
 
 You need Docker with Compose, an x86-64 host, and a subscription URL or a server URL.
@@ -51,4 +57,4 @@ Both functions are on by default. Change the applicable setting in `.env`.
 
 Run `docker compose up -d` to apply the changes.
 
-[Subscriptions, Docker networks, and troubleshooting](docs/guide.en.md)
+[Subscriptions, Docker networks, and troubleshooting](docs/guide.en.md) · [Grafana dashboard](docs/guide.en.md#grafana) · [JSON](grafana/xray-proxy.json)

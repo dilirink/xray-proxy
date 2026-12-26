@@ -266,7 +266,7 @@ if __name__=='__main__':
     if state['resume'] and state['last']:
         try: connect(state['last'])
         except Exception: last_error='Restore failed'
-    metrics=subprocess.Popen(['/xray-metrics.sh'])
+    metrics=subprocess.Popen(['python3', '/metrics.py'])
     def shutdown(*_):
         disconnect(); stop(metrics); raise SystemExit(0)
     signal.signal(signal.SIGTERM,shutdown); signal.signal(signal.SIGINT,shutdown)

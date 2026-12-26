@@ -56,3 +56,30 @@ curl --noproxy '' -fsSI -x http://127.0.0.1:8082 https://pypi.org/simple/
 The first three commands check the panel. The last command checks access to PyPI through the selected server. If you get `403`, check your permissions. Try a different server.
 
 The default user name is `admin` (`PANEL_USER`). A session ends after 12 hours, at logout, or when the panel restarts. Keep `.env` and all backups of `xray-state` private. To stop the service and keep the data, run `docker compose down`.
+
+## Grafana
+
+[Dashboard JSON](../grafana/xray-proxy.json) · [Screenshot with test traffic](images/grafana.png)
+
+If you upgrade Xray Proxy, run `docker compose up -d --build` to rebuild the container.
+
+1. Add this job to `scrape_configs` in Prometheus or vmagent. This example uses a collector on the Xray host.
+
+   ```yaml
+   scrape_configs:
+     - job_name: xray-proxy
+       scrape_interval: 15s
+       static_configs:
+         - targets: ["127.0.0.1:9550"]
+   ```
+
+2. If the collector and Xray share a Docker network, change the target to `xray-proxy:9550`.
+3. Reload the collector configuration.
+4. In Grafana, go to **Dashboards → New → Import dashboard**.
+5. Upload `grafana/xray-proxy.json`.
+6. Select the **Prometheus** data source for your Prometheus or VictoriaMetrics server.
+7. Click **Import**.
+
+Use **Job** and **Instance** to select a proxy. **Exporter** shows the status of the last scrape of `/metrics`. **Xray Stats API** shows the status of the statistics API. When the proxy is disconnected, **OFFLINE** is normal.
+
+The graphs show bytes per second. The volume estimates use the `proxy-out` counters for the selected time range. After you connect to a server, wait for two scrapes.

@@ -17,6 +17,12 @@
 </p>
 </details>
 
+<details>
+<summary>Grafana · скорость и объём трафика</summary>
+
+<img src="docs/images/grafana.png" width="680" alt="Дашборд Grafana с тестовым трафиком HTTP и SOCKS5">
+</details>
+
 ## Запуск
 
 Нужны Docker с Compose, хост x86-64 и своя подписка или ссылка на сервер.
@@ -51,4 +57,4 @@ HTTPS_PROXY=http://127.0.0.1:8082 terraform init
 
 Примените изменения командой `docker compose up -d`.
 
-[Подписки, сети Docker и диагностика](docs/guide.ru.md)
+[Подписки, сети Docker и диагностика](docs/guide.ru.md) · [Дашборд Grafana](docs/guide.ru.md#grafana) · [JSON](grafana/xray-proxy.json)
