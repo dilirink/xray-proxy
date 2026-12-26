@@ -1,0 +1,48 @@
+services:
+  xray-proxy:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: xray-proxy
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8084:8084"   # Web panel
+      - "${PROXY_BIND_IP:-127.0.0.1}:8082:10809"  # HTTP
+      - "${PROXY_BIND_IP:-127.0.0.1}:8083:10810"  # SOCKS5
+      - "127.0.0.1:9550:9550"   # Prometheus
+
+    environment:
+      # VPN-подписка и одиночная VPN-ссылка
+      VPN_URL: ${VPN_URL:-}
+      SUBSCRIPTION_URL: ${SUBSCRIPTION_URL:-}
+
+      # Авторизация в веб-панели
+      PANEL_AUTH_ENABLED: ${PANEL_AUTH_ENABLED:-true}
+      PANEL_LOGIN_ANIMATION: ${PANEL_LOGIN_ANIMATION:-true}
+      PANEL_USER: ${PANEL_USER:-admin}
+      PANEL_PASSWORD: ${PANEL_PASSWORD:-}
+
+      # Логирование Xray
+      XRAY_LOG_LEVEL: ${XRAY_LOG_LEVEL:-warning}
+
+    volumes:
+      - xray-state:/state          # Подписки, серверы, настройки панели
+      - xray-logs:/var/log/xray    # Логи Xray
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8084/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  xray-state:
+  xray-logs:

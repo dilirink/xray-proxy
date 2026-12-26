@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xray · Homelab</title>
+  <link rel="stylesheet" href="/panel.css">
+  <script src="/panel.js" defer></script>
+</head>
+<body>
+  <main id="gate" class="gate">
+    <div class="gate-art" aria-hidden="true">
+      <span class="gate-cross"></span><span class="gate-word">HOMELAB</span>
+      <span class="gate-label">XRAY / PROXY ACCESS</span>
+    </div>
+    <section class="login-panel" aria-labelledby="gate-title">
+      <div class="login-content">
+        <span id="gate-state">ИНИЦИАЛИЗАЦИЯ</span>
+        <h1 id="gate-title">Вход в панель</h1>
+        <div id="boot" class="boot-track" role="status" aria-label="Загрузка"></div>
+        <form id="login" method="post" action="/api/login" hidden>
+          <div class="login-field"><label for="username">Пользователь</label>
+          <input id="username" name="username" autocomplete="username" maxlength="256" required></div>
+          <div class="login-field"><label for="password">Пароль</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required></div>
+          <button type="submit">Войти</button>
+        </form>
+        <p id="login-message" class="bad" role="status"></p>
+        <button id="retry" type="button" hidden>Повторить</button>
+      </div>
+    </section>
+  </main>
+
+  <section id="auth-sequence" class="auth-sequence" aria-label="Подтверждение входа" hidden>
+    <p class="sr-only" role="status">Доступ разрешён. Открывается панель.</p>
+    <div class="auth-frame" aria-hidden="true">
+      <div class="auth-log"><span>XRAY / HOMELAB</span>
+        <span>ВХОД В ПАНЕЛЬ</span>
+        <span>СЕССИЯ ПОДТВЕРЖДЕНА</span>
+        <span>ОТКРЫТИЕ РЕЕСТРА КОНФИГОВ</span>
+      </div>
+      <div class="auth-loader">
+        <b class="auth-wordmark">XR<br>AY</b>
+        <div class="auth-progress"></div>
+      </div>
+      <div class="auth-verify">
+        <span>СЕССИЯ ПОДТВЕРЖДЕНА</span>
+        <div class="auth-blocks">✕✕✕✕✕✕✕✕</div>
+      </div>
+      <div class="auth-success">
+        <span class="auth-corner">+</span><span class="auth-corner">+</span>
+        <span class="auth-corner">+</span><span class="auth-corner">+</span>
+        <div id="auth-check" class="auth-check"></div>
+        <b>ДОСТУП РАЗРЕШЁН</b>
+      </div>
+    </div>
+  </section>
+
+  <main id="dashboard" class="dashboard" hidden>
+    <header class="topbar">
+      <h1>XRAY <span>РЕЕСТР КОНФИГОВ</span></h1>
+      <div class="toolbar-actions">
+        <label>Протокол <select id="protocol-filter"><option value="">Все</option></select></label>
+        <label>Статус <select id="status-filter"><option value="">Все</option><option value="active">Активный</option><option value="available">Доступные</option><option value="failed">Недоступные</option><option value="untested">Без проверки</option></select></label>
+        <button id="sort" type="button" aria-pressed="false">По задержке</button>
+        <button id="logout" type="button">Выйти</button>
+      </div>
+    </header>
+
+    <section aria-label="Выбор конфига">
+      <div class="manifest">
+        <table>
+          <thead><tr><th scope="col">ID</th><th scope="col">Конфиг</th><th scope="col">Адрес</th><th scope="col">Протокол</th><th scope="col">Задержка</th><th scope="col">Статус</th></tr></thead>
+          <tbody id="servers"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="empty" hidden></p>
+      <div class="manifest-footer">
+        <span id="count"></span>
+        <div class="toolbar-actions">
+          <button id="prev" type="button" aria-label="Предыдущая страница">◀</button>
+          <span id="page"></span>
+          <button id="next" type="button" aria-label="Следующая страница">▶</button>
+        </div>
+      </div>
+      <div class="selection">
+        <h2 id="selected-name">Выберите конфиг</h2>
+        <div class="toolbar-actions">
+          <span id="progress" role="status"></span>
+          <button id="connect-selected" class="primary" type="button" disabled>Подключить</button>
+          <button id="probe-selected" type="button" disabled>Проверить</button>
+          <button id="all" type="button">Проверить все</button>
+        </div>
+      </div>
+    </section>
+    <section class="frame overview" id="overview" aria-labelledby="status">
+      <div class="frame-head"><span>ТЕКУЩИЙ МАРШРУТ</span><span id="signal">ОТКЛЮЧЁН</span></div>
+      <div class="overview-body">
+        <div class="route">
+          <h2 id="status">Прокси отключён</h2>
+          <p id="endpoint">HTTP :8082 · SOCKS5 :8083 · Metrics :9550</p>
+          <dl id="totals" hidden>
+            <div><dt>Отправлено</dt><dd id="uplink">—</dd></div>
+            <div><dt>Получено</dt><dd id="downlink">—</dd></div>
+          </dl>
+          <button id="disconnect" type="button" disabled>Отключить</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame settings" aria-labelledby="subscription-heading">
+      <h2 id="subscription-heading">Подписка</h2>
+      <form id="subscription" class="subscription">
+        <input id="url" type="url" aria-label="URL подписки" placeholder="https://… или пусто для обновления">
+        <button class="primary">Загрузить / обновить</button>
+      </form>
+      <label class="resume"><input id="resume" type="checkbox"> Восстанавливать последнее подключение при запуске</label>
+      <p id="message" role="status"></p>
+    </section>
+
+  </main>
+  <template id="config-row">
+    <tr>
+      <td class="config-id"></td>
+      <th scope="row"><button class="config-name" type="button" aria-pressed="false"></button></th>
+      <td class="address"></td>
+      <td class="protocol"></td>
+      <td class="latency"></td>
+      <td class="config-status"></td>
+    </tr>
+  </template>
+</body>
+</html>

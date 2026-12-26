@@ -1,0 +1,14 @@
+# Optional integration with existing Nginx Proxy Manager and monitoring networks.
+services:
+  xray-proxy:
+    networks:
+      - metrics-net
+      - proxy-net
+
+networks:
+  metrics-net:
+    name: nginx-proxy-net
+    external: true
+  proxy-net:
+    name: proxy-net
+    external: true
